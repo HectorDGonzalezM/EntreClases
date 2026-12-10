@@ -80,16 +80,16 @@ export function MatrizSemanal({
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left">
+        <table className="w-full min-w-[660px] border-collapse text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50/70">
-              <th className="w-24 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <th className="w-20 px-3 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 Hora
               </th>
               {DAYS_OF_WEEK.map((day, idx) => (
                 <th
                   key={day}
-                  className={`px-4 py-3 text-sm font-semibold ${
+                  className={`px-2.5 py-3 text-sm font-semibold ${
                     idx === 2 ? "text-blue-600" : "text-slate-800"
                   }`}
                 >
@@ -103,7 +103,7 @@ export function MatrizSemanal({
               const hour = FIRST_HOUR + offset;
               return (
                 <tr key={hour} className="align-top">
-                  <td className="whitespace-nowrap px-4 py-3 text-xs font-medium text-slate-400">
+                  <td className="whitespace-nowrap px-3 py-3 text-xs font-medium text-slate-400">
                     {formatHour(hour)}–{formatHour(hour + 1)}
                   </td>
 
