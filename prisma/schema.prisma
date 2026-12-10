@@ -1,0 +1,112 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum RolGrupo {
+  ADMIN
+  MIEMBRO
+}
+
+enum EstadoTutoria {
+  BORRADOR
+  PUBLICADA
+  ACEPTADA
+  FINALIZADA
+}
+
+enum RecompensaTutoria {
+  CAFE
+  ALMUERZO
+  AGRADECIMIENTO
+}
+
+model Usuario {
+  id                  String             @id @default(cuid())
+  nombre              String
+  correoInstitucional String             @unique
+  carrera             String
+  semestre            Int
+  reputacion          Int                @default(0)
+  avatarUrl           String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  horarios            Horario[]
+  membresias          MiembroGrupo[]
+  tutoriasPedidas     SolicitudTutoria[] @relation("Solicitante")
+  tutoriasAceptadas   SolicitudTutoria[] @relation("Tutor")
+}
+
+model Horario {
+  id        String        @id @default(cuid())
+  nombre    String        @default("Horario Semanal")
+  activo    Boolean       @default(true)
+  usuarioId String
+  usuario   Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  bloques   BloqueClase[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([usuarioId])
+}
+
+model BloqueClase {
+  id         String  @id @default(cuid())
+  diaSemana  Int     // 0 = Lunes ... 4 = Viernes
+  horaInicio Int     // 8..19 (formato 24h)
+  horaFin    Int     // 9..20 (formato 24h)
+  materia    String
+  aula       String
+  horarioId  String
+  horario    Horario @relation(fields: [horarioId], references: [id], onDelete: Cascade)
+
+  @@index([horarioId])
+}
+
+model GrupoEstudio {
+  id          String         @id @default(cuid())
+  nombre      String
+  materia     String
+  codigoInvite String        @unique
+  createdAt   DateTime       @default(now())
+  miembros    MiembroGrupo[]
+}
+
+model MiembroGrupo {
+  id        String       @id @default(cuid())
+  rol       RolGrupo     @default(MIEMBRO)
+  usuarioId String
+  grupoId   String
+  usuario   Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  grupo     GrupoEstudio @relation(fields: [grupoId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime     @default(now())
+
+  @@unique([usuarioId, grupoId])
+  @@index([grupoId])
+}
+
+model SolicitudTutoria {
+  id              String            @id @default(cuid())
+  tema            String
+  puntoEncuentro  String
+  recompensa      RecompensaTutoria @default(CAFE)
+  estado          EstadoTutoria     @default(PUBLICADA)
+  diaSemana       Int
+  horaInicio      Int
+  horaFin         Int
+  solicitanteId   String
+  tutorId         String?
+  solicitante     Usuario           @relation("Solicitante", fields: [solicitanteId], references: [id], onDelete: Cascade)
+  tutor           Usuario?          @relation("Tutor", fields: [tutorId], references: [id], onDelete: SetNull)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([estado])
+  @@index([solicitanteId])
+}
